@@ -3,10 +3,10 @@ package com.warehouse.boxcalc.ui.main
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -316,59 +314,98 @@ private fun ProductChipStrip(
   selectedProductId: String?,
   onSelectProduct: (Product) -> Unit,
 ) {
-  LazyRow(
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    contentPadding = PaddingValues(end = 4.dp),
-  ) {
-    items(products, key = { it.id }) { product ->
-      val isSelected = product.id == selectedProductId
-      val topPieces = BoxCalculator.totalPiecesPerTopLevel(product)
-      val chipSubtitle =
-        if (product.levels.isEmpty()) "шт" else "${formatNumber(topPieces)} шт"
+  val splitIndex = (products.size + 1) / 2
+  val topRow = products.take(splitIndex)
+  val bottomRow = products.drop(splitIndex)
 
-      Surface(
-        modifier =
-          Modifier
-            .clip(RoundedCornerShape(12.dp))
-            .clickable { onSelectProduct(product) },
-        color = if (isSelected) NothingSurfaceElevated else NothingSurface,
-        border =
-          BorderStroke(
-            width = 1.dp,
-            color = if (isSelected) NothingWhite else NothingBorder,
-          ),
-        shape = RoundedCornerShape(12.dp),
+  Column(
+    modifier =
+      Modifier
+        .fillMaxWidth()
+        .horizontalScroll(rememberScrollState()),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    Row(
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      modifier = Modifier.padding(end = 4.dp),
+    ) {
+      topRow.forEach { product ->
+        ProductChip(
+          product = product,
+          isSelected = product.id == selectedProductId,
+          onClick = { onSelectProduct(product) },
+        )
+      }
+    }
+
+    if (bottomRow.isNotEmpty()) {
+      Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(end = 4.dp),
       ) {
-        Row(
-          modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          if (isSelected) {
-            Box(
-              modifier =
-                Modifier
-                  .size(6.dp)
-                  .clip(CircleShape)
-                  .background(NothingRed),
-            )
-            Spacer(Modifier.width(8.dp))
-          }
-          Text(
-            text = product.name,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (isSelected) NothingWhite else NothingTextSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
-          Spacer(Modifier.width(6.dp))
-          Text(
-            text = chipSubtitle,
-            style = MaterialTheme.typography.labelMedium,
-            color = if (isSelected) NothingTextSecondary else NothingTextMuted,
+        bottomRow.forEach { product ->
+          ProductChip(
+            product = product,
+            isSelected = product.id == selectedProductId,
+            onClick = { onSelectProduct(product) },
           )
         }
       }
+    }
+  }
+}
+
+@Composable
+private fun ProductChip(
+  product: Product,
+  isSelected: Boolean,
+  onClick: () -> Unit,
+) {
+  val topPieces = BoxCalculator.totalPiecesPerTopLevel(product)
+  val chipSubtitle =
+    if (product.levels.isEmpty()) "шт" else "${formatNumber(topPieces)} шт"
+
+  Surface(
+    modifier =
+      Modifier
+        .clip(RoundedCornerShape(12.dp))
+        .clickable(onClick = onClick),
+    color = if (isSelected) NothingSurfaceElevated else NothingSurface,
+    border =
+      BorderStroke(
+        width = 1.dp,
+        color = if (isSelected) NothingWhite else NothingBorder,
+      ),
+    shape = RoundedCornerShape(12.dp),
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      if (isSelected) {
+        Box(
+          modifier =
+            Modifier
+              .size(6.dp)
+              .clip(CircleShape)
+              .background(NothingRed),
+        )
+        Spacer(Modifier.width(8.dp))
+      }
+      Text(
+        text = product.name,
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+        color = if (isSelected) NothingWhite else NothingTextSecondary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+      Spacer(Modifier.width(6.dp))
+      Text(
+        text = chipSubtitle,
+        style = MaterialTheme.typography.labelMedium,
+        color = if (isSelected) NothingTextSecondary else NothingTextMuted,
+      )
     }
   }
 }

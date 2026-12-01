@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Склад">
+  <title>Склад Калькулятор</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="top-header">
+      <div class="brand">
+        <span class="brand-kicker">СКЛАД // ФАСОВКА</span>
+        <h1 class="brand-title">Калькулятор</h1>
+      </div>
+      <div class="header-actions">
+        <button id="btn-open-list" class="pill-btn pill-btn-dark" type="button">
+          <span id="product-count-label">Товары (0)</span>
+          <svg class="icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 10l5 5 5-5z" fill="currentColor"/>
+          </svg>
+        </button>
+        <button id="btn-add-product" class="pill-btn pill-btn-red" type="button">
+          <svg class="icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="currentColor"/>
+          </svg>
+          <span>Товар</span>
+        </button>
+      </div>
+    </header>
+
+    <section id="chip-strip-wrap" class="chip-strip-wrap" aria-label="Выбор товара">
+      <div class="chip-strip-rows">
+        <div id="chip-row-top" class="chip-row"></div>
+        <div id="chip-row-bottom" class="chip-row"></div>
+      </div>
+    </section>
+
+    <main id="main-calculator" class="main-calculator">
+      <section class="input-card">
+        <div class="input-card-header">
+          <button id="btn-active-product" class="active-product-btn" type="button">
+            <span id="active-product-name" class="active-product-name">—</span>
+            <span id="active-product-summary" class="active-product-summary">—</span>
+          </button>
+          <button id="btn-edit-active" class="icon-btn" type="button" aria-label="Настроить товар">
+            <svg class="icon-md" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.21a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="expression-preview" class="expression-preview hidden"></div>
+
+        <div class="quantity-row">
+          <span id="quantity-hint" class="quantity-hint">Введите заявку</span>
+          <div class="quantity-value-wrap">
+            <span id="quantity-value" class="quantity-value muted">0</span>
+            <span class="quantity-unit">шт</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="breakdown-list" class="breakdown-list" aria-live="polite"></section>
+
+      <section class="keypad" aria-label="Цифровая клавиатура">
+        <button class="key key-digit" data-action="digit" data-val="7" type="button">7</button>
+        <button class="key key-digit" data-action="digit" data-val="8" type="button">8</button>
+        <button class="key key-digit" data-action="digit" data-val="9" type="button">9</button>
+        <button class="key key-action" data-action="backspace" type="button" aria-label="Стереть">
+          <svg class="icon-md" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z" fill="currentColor"/>
+          </svg>
+        </button>
+
+        <button class="key key-digit" data-action="digit" data-val="4" type="button">4</button>
+        <button class="key key-digit" data-action="digit" data-val="5" type="button">5</button>
+        <button class="key key-digit" data-action="digit" data-val="6" type="button">6</button>
+        <button class="key key-action" data-action="plus" type="button">+</button>
+
+        <button class="key key-digit" data-action="digit" data-val="1" type="button">1</button>
+        <button class="key key-digit" data-action="digit" data-val="2" type="button">2</button>
+        <button class="key key-digit" data-action="digit" data-val="3" type="button">3</button>
+        <button class="key key-clear" data-action="clear" type="button">C</button>
+
+        <button class="key key-digit key-zero" data-action="digit" data-val="0" type="button">0</button>
+        <button class="key key-digit" data-action="digit" data-val="00" type="button">00</button>
+        <button id="key-equals" class="key key-action" data-action="equals" type="button">=</button>
+      </section>
+    </main>
+
+    <section id="empty-state" class="empty-state hidden">
+      <h2>Нет добавленных товаров</h2>
+      <p>Добавьте товар и укажите, сколько коробок и штук в упаковке.</p>
+      <button id="btn-empty-add" class="btn-primary" type="button">+ Добавить товар</button>
+    </section>
+  </div>
+
+  <!-- Product List Sheet -->
+  <div id="list-sheet-backdrop" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Список товаров">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <span id="list-sheet-title" class="sheet-kicker">ТОВАРЫ (0)</span>
+        <div class="sheet-header-actions">
+          <button id="btn-sheet-add" class="pill-btn pill-btn-red" type="button">+ Добавить</button>
+          <button id="btn-close-list" class="icon-btn" type="button" aria-label="Закрыть">✕</button>
+        </div>
+      </div>
+
+      <div id="search-box-wrap" class="search-box-wrap hidden">
+        <input id="search-input" class="text-input" type="search" placeholder="Поиск по названию...">
+      </div>
+
+      <div id="product-list-items" class="product-list-items"></div>
+
+      <div class="sheet-footer-tools">
+        <button id="btn-export-json" class="tool-link-btn" type="button">Сохранить копию</button>
+        <button id="btn-import-json" class="tool-link-btn" type="button">Загрузить копию</button>
+        <button id="btn-reset-defaults" class="tool-link-btn tool-link-danger" type="button">Сброс</button>
+        <input id="file-import-input" type="file" accept=".json,application/json" class="hidden">
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Editor Sheet -->
+  <div id="editor-sheet-backdrop" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Настройка товара">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <span id="editor-sheet-title" class="sheet-kicker">НОВЫЙ ТОВАР</span>
+        <button id="btn-editor-delete" class="text-danger-btn hidden" type="button">Удалить</button>
+      </div>
+
+      <div class="editor-body">
+        <label class="field-label" for="editor-name">Название / тон товара</label>
+        <input id="editor-name" class="text-input" type="text" placeholder="Например: Тонал 120" autocomplete="off">
+
+        <div class="levels-header">
+          <span class="sheet-kicker">УРОВНИ УПАКОВКИ</span>
+          <button id="btn-add-level" class="text-action-btn" type="button">+ Добавить уровень</button>
+        </div>
+
+        <div id="editor-levels" class="editor-levels"></div>
+
+        <div id="editor-summary" class="editor-summary"></div>
+      </div>
+
+      <div class="editor-footer">
+        <button id="btn-editor-cancel" class="btn-secondary" type="button">Отмена</button>
+        <button id="btn-editor-save" class="btn-primary" type="button">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
